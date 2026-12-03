@@ -12,12 +12,12 @@ from fastapi.responses import JSONResponse
 
 from src.config import setup_logging
 from src.database import DatabaseNotReady
-from src.routers import system
+from src.routers import genre_profile, genres, mood_map, popularity, system
 
 setup_logging()
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="DS 3500 Team 24 API")
+app = FastAPI(title="Vibe Check API")
 
 
 @app.middleware("http")
@@ -49,6 +49,10 @@ async def database_not_ready(request: Request, exc: DatabaseNotReady):
     )
 
 
-# Each feature adds two lines: an import up top (from src.routers import your_feature)
-# and an include_router line down here.
+# Every feature's router is already plugged in here, so feature branches never need to edit
+# this file. Each person only works in their own router, page, and test file.
 app.include_router(system.router)
+app.include_router(genres.router)
+app.include_router(mood_map.router)
+app.include_router(genre_profile.router)
+app.include_router(popularity.router)
