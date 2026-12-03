@@ -1,16 +1,16 @@
 # Shared settings for the whole project. Change values here instead of in the code.
 
 database:
-  path: data/app.db            # SQLite file the load script creates (not committed)
+  path: data/app.db                     # SQLite file the load script creates (not committed)
 
 data:
-  raw_dir: data/raw            # where the downloaded dataset goes (not committed)
+  raw_csv: data/raw/spotify_tracks.csv  # the Kaggle CSV, renamed (not committed)
 
 cache:
-  ttl_seconds: 300             # cached API responses expire after 5 minutes
+  ttl_seconds: 300                      # cached API responses expire after 5 minutes
 
 api:
-  base_url: http://127.0.0.1:8000   # where the Streamlit app sends its requests
+  base_url: http://127.0.0.1:8000       # where the Streamlit app sends its requests
 
 logging:
   level: INFO
