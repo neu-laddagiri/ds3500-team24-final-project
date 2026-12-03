@@ -17,7 +17,7 @@ Streamlit page  ->  FastAPI endpoint  ->  cache (fakeredis)  ->  SQLite (data/ap
 
 | Member | Feature | What a user can do | Branch | Test |
 |---|---|---|---|---|
-| Lokesh Addagiri | Popularity Explorer | TODO | `feature/popularity` | TODO |
+| Lokesh Addagiri | Popularity Explorer | Pick an audio trait (and optionally a genre) and see the average popularity of songs from least to most of that trait, with song counts for each range | `feature/popularity` | `tests/test_popularity.py` |
 | Linfeng Feng | Mood Map | TODO | `feature/mood-map` | TODO |
 | Avi Escobedo | Genre Profile | TODO | `feature/genre-profile` | TODO |
 
