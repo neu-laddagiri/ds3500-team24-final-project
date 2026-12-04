@@ -1,30 +1,48 @@
 """Genre Profile (Avi): compare the average sound of 2 to 4 genres side by side.
 
-The plan we agreed on:
     GET /genre-profile?genres=pop,metal,jazz     (2 to 4 genres)
 
-    1. genres = parse_genres(genres, 2, 4)    from src.routers.genres (handles the 422/404s)
-    2. Check the cache:  cache.get("genre-profile", {"genres": ",".join(genres)})
-    3. SQL (one GROUP BY does it):
-           SELECT g.genre, COUNT(*) AS tracks,
-                  AVG(t.danceability) AS danceability, AVG(t.energy) AS energy,
-                  AVG(t.valence) AS valence, AVG(t.acousticness) AS acousticness,
-                  AVG(t.instrumentalness) AS instrumentalness, AVG(t.speechiness) AS speechiness,
-                  AVG(t.liveness) AS liveness, AVG(t.tempo) AS avg_tempo
-           FROM tracks t JOIN track_genres g ON t.track_id = g.track_id
-           WHERE g.genre IN (?, ?, ?)            (one ? per genre)
-           GROUP BY g.genre ORDER BY g.genre
-    4. Round the features to 3 decimals and avg_tempo to 1.
-    5. Return (and cache):
-           {"profiles": [{"genre": "jazz", "tracks": 5, "danceability": 0.35, "energy": 0.35,
-                          "valence": 0.53, "acousticness": 0.7, "instrumentalness": 0.53,
-                          "speechiness": 0.038, "liveness": 0.152, "avg_tempo": 96.0}, ...]}
-
-With the test sample (the music_db fixture), those jazz numbers are the real answer, and
-metal's average energy is 0.814 and its average tempo is 151.0.
-
-Copy the pattern from feature_template.py. This file is already plugged into src/main.py.
+2-4 genres are provided and for each genre the number of tracks, 
+as well as the average score for each audio feature is displayed.
 """
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, Query
+
+from src.cache import cache
+from src.database import run_query
+from src.routers.genres import parse_genres
+
 
 router = APIRouter(tags=["genre-profile"])
+
+@router.get("/genre-profile")
+def genre_profile(
+    genres: list[str] = Query(..., description="Choose 2-4 genres to compare the average sound of"),
+):
+
+    genres = parse_genres(",".join(genres), 2, 4)
+
+    cached = cache.get("genre-profile", {"genres": ",".join(genres)})
+    if cached is not None:
+        return cached
+
+    placeholders = ",".join(["?"] * len(genres))
+
+    rows = run_query(
+        f"SELECT g.genre, COUNT(*) AS tracks, "
+        f"ROUND(AVG(t.danceability), 3) AS danceability, ROUND(AVG(t.energy), 3) AS energy, "
+        f"ROUND(AVG(t.valence), 3) AS valence, ROUND(AVG(t.acousticness), 3) AS acousticness, "
+        f"ROUND(AVG(t.instrumentalness), 3) AS instrumentalness, "
+        f"ROUND(AVG(t.speechiness), 3) AS speechiness, "
+        f"ROUND(AVG(t.liveness), 3) AS liveness, ROUND(AVG(t.tempo), 1) AS avg_tempo "
+        f"FROM tracks t JOIN track_genres g ON t.track_id = g.track_id "
+        f"WHERE g.genre IN ({placeholders}) "
+        f"GROUP BY g.genre ORDER BY g.genre",
+        tuple(genres),
+    )
+    if not rows:
+        raise HTTPException(status_code=404, detail=f"No results for '{genres}'")
+
+    result = {"profiles": rows}
+    cache.set("genre-profile", {"genres": ",".join(genres)}, result)
+
+    return result
