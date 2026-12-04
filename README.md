@@ -60,9 +60,11 @@ This creates `data/app.db` and logs every cleaning step. If the API is running, 
 
 ### What the load script does
 
-1. Keeps only the columns we use, which also drops the CSV's leftover index column.
-2. Drops rows missing a track ID, name, artist, or genre.
-3. Drops exact duplicate rows.
+It reuses our MP1 cleaning functions from `data_pipeline/`:
+
+1. Reads the CSV and checks that every column we need is there and that the number columns really hold numbers (MP1's `load_csv` and `validate_dataframe`).
+2. Keeps only the columns we use, which also drops the CSV's leftover index column.
+3. Drops rows with missing values, then exact duplicate rows (MP1's `handle_missing` and `remove_duplicates`).
 4. Drops rows where any of the seven 0-1 audio features is outside 0-1.
 5. Stores `explicit` as 1 or 0.
 6. Splits the data into two tables:

@@ -11,8 +11,9 @@ import logging
 import sqlite3
 from pathlib import Path
 
-import pandas as pd
-
+from data_pipeline.data_loaders import load_csv
+from data_pipeline.data_processor import handle_missing, remove_duplicates
+from data_pipeline.data_validator import validate_dataframe
 from src.config import CONFIG, project_path, setup_logging
 
 logger = logging.getLogger("load_data")
@@ -23,24 +24,26 @@ AUDIO_FEATURES = ["danceability", "energy", "valence", "acousticness",
 TRACK_COLUMNS = ["track_id", "track_name", "artists", "album_name", "popularity",
                  "duration_ms", "explicit", *AUDIO_FEATURES, "tempo", "loudness"]
 NEEDED_COLUMNS = TRACK_COLUMNS + ["track_genre"]
+NUMERIC_COLUMNS = ["popularity", "duration_ms", *AUDIO_FEATURES, "tempo", "loudness"]
 
 
 def clean(raw):
-    """Clean the raw CSV rows. The result is still one row per song-genre pair."""
-    missing = [column for column in NEEDED_COLUMNS if column not in raw.columns]
-    if missing:
-        raise ValueError(f"The CSV is missing these columns: {', '.join(missing)}")
+    """Clean the raw CSV rows with our MP1 functions plus two Spotify-specific steps.
+    The result is still one row per song-genre pair."""
+    # MP1: every column we need has to exist, and the number columns have to hold numbers
+    # (rows with something like "abc" in a number column get dropped).
+    df = validate_dataframe(raw, required_columns=NEEDED_COLUMNS, numeric_columns=NUMERIC_COLUMNS)
 
     # Keeping only the columns we use also drops the CSV's leftover index column.
-    df = raw[NEEDED_COLUMNS].copy()
-    logger.info(f"Read {len(df)} rows")
+    df = df[NEEDED_COLUMNS].copy()
+    logger.info(f"{len(df)} rows passed validation")
 
     before = len(df)
-    df = df.dropna(subset=["track_id", "track_name", "artists", "track_genre"])
-    logger.info(f"Dropped {before - len(df)} row(s) missing a track ID, name, artist, or genre")
+    df = handle_missing(df, axis="rows")          # MP1
+    logger.info(f"Dropped {before - len(df)} row(s) with missing values")
 
     before = len(df)
-    df = df.drop_duplicates()
+    df = remove_duplicates(df)                    # MP1
     logger.info(f"Dropped {before - len(df)} exact duplicate row(s)")
 
     before = len(df)
@@ -57,7 +60,7 @@ def clean(raw):
 def load(csv_path, db_path):
     """Clean the CSV at csv_path and write the tracks and track_genres tables to db_path.
     Returns the counts so callers (and tests) can check them."""
-    df = clean(pd.read_csv(csv_path))
+    df = clean(load_csv(Path(csv_path)))          # MP1's CSV loader
 
     # One row per song: a song listed under 3 genres should only count once.
     tracks = df.drop_duplicates(subset="track_id", keep="first")[TRACK_COLUMNS]

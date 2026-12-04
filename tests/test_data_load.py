@@ -55,6 +55,16 @@ def test_missing_column_gives_a_clear_error(sample_csv, tmp_path):
         load(broken_csv, tmp_path / "test.db")
 
 
+def test_row_with_a_non_number_in_a_number_column_is_dropped(sample_csv, tmp_path):
+    bad_csv = tmp_path / "bad.csv"
+    df = pd.read_csv(sample_csv)
+    df["popularity"] = df["popularity"].astype(object)
+    df.loc[df["track_id"] == "t19", "popularity"] = "abc"   # t19 is an acoustic song
+    df.to_csv(bad_csv, index=False)
+    counts = load(bad_csv, tmp_path / "test.db")
+    assert counts == {"tracks": 18, "track_genres": 19, "genres": 4}
+
+
 def test_genres_endpoint_lists_every_genre_alphabetically(client, music_db):
     response = client.get("/genres")
     assert response.status_code == 200
