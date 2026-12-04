@@ -3,10 +3,26 @@
 In the sample, the pop songs' danceability is 1.0, 0.85, 0.65, 0.62, and 0.45
 (popularity 80, 70, 60, 50, and 40).
 """
+import time
+
 import src.routers.popularity as popularity_module
+from src.cache import cache
 
 RANGES = ["0.0-0.1", "0.1-0.2", "0.2-0.3", "0.3-0.4", "0.4-0.5",
           "0.5-0.6", "0.6-0.7", "0.7-0.8", "0.8-0.9", "0.9-1.0"]
+
+
+def count_sql_calls(monkeypatch):
+    """Swap in a run_query that records every call, so a test can tell cache hits from SQLite trips."""
+    calls = []
+    real_run_query = popularity_module.run_query
+
+    def counting_run_query(*args):
+        calls.append(args)
+        return real_run_query(*args)
+
+    monkeypatch.setattr(popularity_module, "run_query", counting_run_query)
+    return calls
 
 
 def get_buckets(client, **params):
@@ -71,18 +87,22 @@ def test_unknown_genre_gets_404(client, music_db):
 
 
 def test_same_request_twice_uses_the_cache(client, music_db, monkeypatch):
-    calls = []
-    real_run_query = popularity_module.run_query
-
-    def counting_run_query(*args):
-        calls.append(args)
-        return real_run_query(*args)
-
-    monkeypatch.setattr(popularity_module, "run_query", counting_run_query)
+    calls = count_sql_calls(monkeypatch)
     first = client.get("/popularity", params={"feature": "valence", "genre": "jazz"})
     second = client.get("/popularity", params={"feature": "valence", "genre": "jazz"})
     assert first.json() == second.json()
     assert len(calls) == 1   # the second request never touched SQLite
+
+
+def test_cached_answer_expires_after_the_ttl(client, music_db, monkeypatch):
+    calls = count_sql_calls(monkeypatch)
+    monkeypatch.setattr(cache, "ttl", 1)   # expire after 1 second instead of 5 minutes
+    client.get("/popularity", params={"feature": "energy"})
+    client.get("/popularity", params={"feature": "energy"})
+    assert len(calls) == 1   # second request came from the cache
+    time.sleep(1.2)
+    client.get("/popularity", params={"feature": "energy"})
+    assert len(calls) == 2   # the entry expired, so SQLite was asked again
 
 
 def test_without_a_database_returns_503(client, missing_db):
