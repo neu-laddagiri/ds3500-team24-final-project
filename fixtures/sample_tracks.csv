@@ -1,0 +1,23 @@
+,track_id,artists,album_name,track_name,popularity,duration_ms,explicit,danceability,energy,key,loudness,mode,speechiness,acousticness,instrumentalness,liveness,valence,tempo,time_signature,track_genre
+0,t01,Artist A,Album A,Pop Song 1,80,200000,False,1.0,0.8,1,-5.0,1,0.05,0.1,0.0,0.12,0.9,120.0,4,pop
+1,t02,Artist B,Album B,Pop Song 2,70,210000,True,0.85,0.7,5,-6.0,1,0.08,0.15,0.0,0.1,0.8,118.0,4,pop
+2,t03,Artist C,Album C,Pop Song 3,60,190000,False,0.65,0.6,7,-6.5,0,0.04,0.2,0.01,0.15,0.7,124.0,4,pop
+3,t04,Artist D,Album D,Pop Song 4,50,205000,False,0.62,0.75,2,-5.5,1,0.06,0.05,0.0,0.2,0.3,128.0,4,pop
+4,t05,Artist E,Album E,Crossover Song,40,230000,False,0.45,0.4,9,-9.0,0,0.03,0.6,0.3,0.11,0.6,100.0,4,pop
+5,t05,Artist E,Album E,Crossover Song,40,230000,False,0.45,0.4,9,-9.0,0,0.03,0.6,0.3,0.11,0.6,100.0,4,jazz
+6,t06,Artist F,Album F,Jazz Song 1,30,300000,False,0.35,0.3,3,-12.0,1,0.04,0.75,0.6,0.14,0.7,95.0,4,jazz
+7,t07,Artist G,Album G,Jazz Song 2,20,320000,False,0.25,0.2,4,-14.0,0,0.03,0.85,0.7,0.09,0.3,85.0,3,jazz
+8,t08,Artist H,Album H,Jazz Song 3,45,250000,False,0.55,0.5,8,-10.0,1,0.05,0.5,0.2,0.3,0.65,110.0,4,jazz
+9,t09,Artist I,Album I,Jazz Song 4,10,280000,False,0.15,0.35,6,-13.0,0,0.04,0.8,0.85,0.12,0.4,90.0,4,jazz
+10,t10,Artist J,Album J,Metal Song 1,35,260000,True,0.3,0.95,0,-3.0,0,0.1,0.01,0.1,0.25,0.2,150.0,4,metal
+11,t11,Artist K,Album K,Metal Song 2,25,270000,True,0.4,0.9,11,-3.5,1,0.12,0.02,0.05,0.35,0.15,160.0,4,metal
+12,t12,Artist L,Album L,Metal Song 3,55,240000,False,0.5,0.85,10,-4.0,0,0.08,0.03,0.2,0.2,0.3,140.0,4,metal
+13,t13,Artist M,Album M,Metal Song 4,15,255000,False,0.2,0.92,1,-2.5,1,0.09,0.01,0.4,0.4,0.55,170.0,4,metal
+14,t14,Artist N,Album N,Metal Song 5,65,245000,False,0.33,0.45,5,-7.0,0,0.05,0.05,0.15,0.15,0.25,135.0,4,metal
+15,t12,Artist L,Album L,Metal Song 3,55,240000,False,0.5,0.85,10,-4.0,0,0.08,0.03,0.2,0.2,0.3,140.0,4,metal
+16,t15,Artist O,Album O,Acoustic Song 1,5,180000,False,0.0,0.1,2,-15.0,1,0.04,0.95,0.05,0.1,0.2,80.0,3,acoustic
+17,t16,Artist P,Album P,Acoustic Song 2,22,190000,False,0.52,0.2,7,-11.0,1,0.03,0.9,0.0,0.11,0.6,105.0,4,acoustic
+18,t17,Artist Q,Album Q,Acoustic Song 3,33,200000,False,0.48,0.3,9,-10.5,0,0.05,0.85,0.02,0.13,0.55,98.0,4,acoustic
+19,t18,Artist R,Album R,Acoustic Song 4,44,210000,False,0.61,0.25,4,-12.5,1,0.04,0.88,0.01,0.09,0.35,112.0,4,acoustic
+20,t19,Artist S,Album S,Acoustic Song 5,12,175000,False,0.12,0.15,0,-16.0,1,0.03,0.92,0.1,0.1,0.7,88.0,3,acoustic
+21,t20,Artist T,Album T,,50,200000,False,0.5,0.5,1,-8.0,1,0.05,0.3,0.0,0.1,0.5,120.0,4,pop

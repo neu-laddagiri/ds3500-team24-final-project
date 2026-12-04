@@ -1,12 +1,16 @@
 """Shared test setup. pytest runs this automatically before the tests."""
 import sqlite3
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from scripts.load_data import load
 from src import database
 from src.cache import cache
 from src.main import app
+
+SAMPLE_CSV = Path(__file__).resolve().parent.parent / "fixtures" / "sample_tracks.csv"
 
 
 @pytest.fixture
@@ -32,6 +36,27 @@ def temp_db(tmp_path, monkeypatch):
 def missing_db(tmp_path, monkeypatch):
     """Points the app at a database file that doesn't exist."""
     monkeypatch.setattr(database, "get_db_path", lambda: tmp_path / "missing.db")
+
+
+@pytest.fixture
+def sample_csv():
+    """Path to fixtures/sample_tracks.csv, a 22-row sample in the same format as the real data."""
+    return SAMPLE_CSV
+
+
+@pytest.fixture
+def music_db(tmp_path, monkeypatch):
+    """The sample loaded into a throwaway database exactly like the real data, with the app
+    pointed at it. Use this in your feature tests.
+
+    What's in the sample: 5 songs each from acoustic, jazz, metal, and pop. "Crossover Song"
+    (t05) is in both pop and jazz, one metal row is an exact duplicate, and one row has no
+    track name. After loading: 19 tracks and 20 song-genre rows across 4 genres.
+    """
+    db_file = tmp_path / "music.db"
+    load(SAMPLE_CSV, db_file)
+    monkeypatch.setattr(database, "get_db_path", lambda: db_file)
+    return db_file
 
 
 @pytest.fixture(autouse=True)
