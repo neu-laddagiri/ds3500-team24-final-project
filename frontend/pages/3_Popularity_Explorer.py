@@ -37,7 +37,11 @@ if genre_list:
         df = pd.DataFrame(data["buckets"])
         where = "all genres" if data["genre"] is None else data["genre"]
         st.subheader(f"Average popularity by {trait.lower()} ({where}, {int(df['tracks'].sum()):,} songs)")
-        st.line_chart(df, x="range", y="avg_popularity")
+
+        # Readable column names, so the chart axes say what they show instead of "avg_popularity".
+        range_label = f"{trait.split(' (')[0]} range"      # "Happiness (valence)" -> "Happiness range"
+        chart = df.rename(columns={"range": range_label, "avg_popularity": "Average popularity", "tracks": "Songs"})
+        st.line_chart(chart, x=range_label, y="Average popularity")
 
         solid = df[df["tracks"] >= MIN_SONGS]
         if not solid.empty:
@@ -47,4 +51,4 @@ if genre_list:
 
         st.caption("How many songs are in each group. Groups with only a few songs are noisy, "
                    "so don't read much into their averages.")
-        st.bar_chart(df, x="range", y="tracks")
+        st.bar_chart(chart, x=range_label, y="Songs")
