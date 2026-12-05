@@ -15,11 +15,16 @@ Streamlit page  ->  FastAPI endpoint  ->  cache (fakeredis)  ->  SQLite (data/ap
 
 ## Features
 
-| Member | Feature | What a user can do | Branch | Test |
-|---|---|---|---|---|
-| Lokesh Addagiri | Popularity Explorer | Pick an audio trait (and optionally a genre) and see the average popularity of songs from least to most of that trait, with song counts for each range | `feature/popularity` | `tests/test_popularity.py` |
-| Linfeng Feng | Mood Map | TODO | `feature/mood-map` | TODO |
-| Avi Escobedo | Genre Profile | TODO | `feature/genre-profile` | TODO |
+| Member | Feature | What a user can do | Branch | PR | Test |
+|---|---|---|---|---|---|
+| Lokesh Addagiri | Popularity Explorer | Pick an audio trait (and optionally a genre) and see the average popularity of songs from least to most of that trait, with song counts for each range | `feature/popularity` | [#3](https://github.com/neu-laddagiri/ds3500-team24-final-project/pull/3) | `tests/test_popularity.py` |
+| Linfeng Feng | Mood Map | TODO | `feature/mood-map` | TODO | TODO |
+| Avi Escobedo | Genre Profile | TODO | `feature/genre-profile` | TODO | TODO |
+
+Shared groundwork, which the three features are built on:
+
+- [#1](https://github.com/neu-laddagiri/ds3500-team24-final-project/pull/1) Project setup (Lokesh): the FastAPI app with request logging and error handling, SQLite helpers, the response cache, the Streamlit home page, and the setup tests.
+- [#2](https://github.com/neu-laddagiri/ds3500-team24-final-project/pull/2) Data pipeline (Lokesh): the load script (reusing our MP1 cleaning functions), the 22-row test sample and `music_db` fixture, `GET /genres`, and a starter file for each feature with the plan we agreed on.
 
 ## Endpoints
 
@@ -94,6 +99,14 @@ The tests use the 22-row sample in `fixtures/sample_tracks.csv`, so they don't n
 - **Key:** the endpoint name plus every request parameter, sorted, e.g. `popularity:feature=danceability|genre=pop`. Genre lists are sorted too, so `pop,metal` and `metal,pop` share one entry (`mood-map:genres=metal,pop`), while different parameters always get different entries.
 - **Expiry:** entries expire after `cache.ttl_seconds` in `config/config.yaml` (300 seconds). The API never changes the data (only the load script does), so a TTL is all we need. The cache lives inside the running API, so restarting the API also clears it.
 - **Seeing it work:** the API terminal logs `Cache MISS` the first time a request comes in and `Cache HIT` when the same request repeats.
+- **Checking the expiry:** `test_cached_answer_expires_after_the_ttl` shortens the TTL to 1 second and checks that the next request goes back to SQLite. To see it live, set `ttl_seconds` to something short like 30 in `config/config.yaml`, restart the API, and repeat a request after it runs out.
+
+## Limitations
+
+- Popularity is a snapshot from when the dataset was collected, not live.
+- The audio features are Spotify's own estimates, and Spotify stopped letting new apps pull them in late 2024, so the data can't be refreshed with newer songs.
+- Each genre has about 1,000 songs, so it's a sample. The genres are also Spotify's own labels, and one song can have several.
+- The Popularity Explorer shows patterns, not causes, and ranges with only a few songs are noisy (the page shows the song count for each range for that reason).
 
 ## Adding your feature
 
