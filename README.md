@@ -18,7 +18,7 @@ Streamlit page  ->  FastAPI endpoint  ->  cache (fakeredis)  ->  SQLite (data/ap
 | Member | Feature | What a user can do | Branch | PR | Test |
 |---|---|---|---|---|---|
 | Lokesh Addagiri | Popularity Explorer | Pick an audio trait (and optionally a genre) and see the average popularity of songs from least to most of that trait, with song counts for each range | `feature/popularity` | [#3](https://github.com/neu-laddagiri/ds3500-team24-final-project/pull/3) | `tests/test_popularity.py` |
-| Linfeng Feng | Mood Map | TODO | `feature/mood-map` | TODO | TODO |
+| Linfeng Feng | Mood Map | TPick 1 to 4 genres and see where their songs fall on energy vs. happiness | `feature/mood-map` | TODO | tests/test_mood_map.pyO |
 | Avi Escobedo | Genre Profile | TODO | `feature/genre-profile` | TODO | TODO |
 
 Shared groundwork, which the three features are built on:
