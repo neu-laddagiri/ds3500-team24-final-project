@@ -1,6 +1,6 @@
 fastapi
 uvicorn
-streamlit
+streamlit>=1.40   # the Genre Profile charts use newer chart options (stack, y_label)
 requests
 pandas
 PyYAML
