@@ -5,8 +5,8 @@ import streamlit as st
 from api_client import get_json
 
 st.title("Genre Profile")
-st.caption("Want to compare the audio features of different genres? Choose 2-4 genres to compare the average sound of. " \
-           "Compare with side-by-side bar chart of their average audio features ")
+st.caption("Pick 2 to 4 genres and compare their average sound side by side. Each audio feature "
+           "is scored from 0 to 1 by Spotify.")
 
 genre_data = get_json("/genres")
 
@@ -27,11 +27,11 @@ if genre_data:
                 features = {
                     "danceability": "Danceability",
                     "energy": "Energy",
-                    "valence": "Valence",
+                    "valence": "Happiness (valence)",
                     "acousticness": "Acousticness",
                     "instrumentalness": "Instrumentalness",
-                    "speechiness": "Speechiness",
-                    "liveness": "Liveness",
+                    "speechiness": "Speechiness (how wordy)",
+                    "liveness": "Liveness (sounds live)",
                 }
                 chart_data = profiles[list(features)].rename(columns=features).T
                 chart_data.index.name = "Audio feature"
@@ -40,14 +40,14 @@ if genre_data:
                 st.bar_chart(chart_data, stack=False, y_label="Average score (0-1)")
                 st.subheader("Average tempo by genre")
                 st.bar_chart(
-                    profiles.reset_index(),
-                    x="genre",
+                    profiles.reset_index().rename(columns={"genre": "Genre"}),
+                    x="Genre",
                     y="avg_tempo",
-                    color="genre",
+                    color="Genre",
                     y_label="Average tempo (BPM)",
                 )
-                st.subheader("Track counts")
+                st.subheader("Songs per genre")
                 st.dataframe(
-                    profiles[["tracks"]].reset_index(),
+                    profiles[["tracks"]].reset_index().rename(columns={"genre": "Genre", "tracks": "Songs"}),
                     hide_index=True,
                 )

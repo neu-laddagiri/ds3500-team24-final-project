@@ -2,8 +2,8 @@
 
     GET /genre-profile?genres=pop,metal,jazz     (2 to 4 genres)
 
-2-4 genres are provided and for each genre the number of tracks, 
-as well as the average score for each audio feature is displayed.
+For each of the 2 to 4 genres, returns its number of tracks and the average of each
+audio feature, plus its average tempo.
 """
 from fastapi import APIRouter, HTTPException, Query
 
@@ -18,7 +18,6 @@ router = APIRouter(tags=["genre-profile"])
 def genre_profile(
     genres: list[str] = Query(..., description="Choose 2-4 genres to compare the average sound of"),
 ):
-
     genres = parse_genres(",".join(genres), 2, 4)
 
     cached = cache.get("genre-profile", {"genres": ",".join(genres)})
@@ -40,7 +39,7 @@ def genre_profile(
         tuple(genres),
     )
     if not rows:
-        raise HTTPException(status_code=404, detail=f"No results for '{genres}'")
+        raise HTTPException(status_code=404, detail=f"No results for: {', '.join(genres)}")
 
     result = {"profiles": rows}
     cache.set("genre-profile", {"genres": ",".join(genres)}, result)
