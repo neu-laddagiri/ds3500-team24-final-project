@@ -6,7 +6,8 @@ from api_client import get_json
 
 st.title("Genre Profile")
 st.caption("Pick 2 to 4 genres and compare their average sound side by side. Each audio feature "
-           "is scored from 0 to 1 by Spotify.")
+           "is scored from 0 to 1 by Spotify. Happiness is Spotify's valence score, speechiness is how "
+           "wordy a track is, and liveness is how likely it was recorded live.")
 
 genre_data = get_json("/genres")
 
@@ -27,11 +28,11 @@ if genre_data:
                 features = {
                     "danceability": "Danceability",
                     "energy": "Energy",
-                    "valence": "Happiness (valence)",
+                    "valence": "Happiness",
                     "acousticness": "Acousticness",
                     "instrumentalness": "Instrumentalness",
-                    "speechiness": "Speechiness (how wordy)",
-                    "liveness": "Liveness (sounds live)",
+                    "speechiness": "Speechiness",
+                    "liveness": "Liveness",
                 }
                 chart_data = profiles[list(features)].rename(columns=features).T
                 chart_data.index.name = "Audio feature"
