@@ -1,34 +1,68 @@
-"""Mood Map (Linfeng): where a genre's songs land on energy vs. happiness (valence).
+from fastapi import APIRouter, Query
 
-The plan we agreed on:
-    GET /mood-map?genres=pop,metal          (1 to 4 genres)
-
-    1. genres = parse_genres(genres, 1, 4)    from src.routers.genres (handles the 422/404s)
-    2. Check the cache:  cache.get("mood-map", {"genres": ",".join(genres)})
-    3. SQL: every song in those genres with its energy and valence:
-           SELECT t.track_name, t.artists, g.genre, t.energy, t.valence
-           FROM tracks t JOIN track_genres g ON t.track_id = g.track_id
-           WHERE g.genre IN (?, ?)            (one ? per genre)
-    4. Corners, split at 0.5 (0.5 itself counts as high):
-           upbeat  = energy >= 0.5 and valence >= 0.5
-           intense = energy >= 0.5 and valence <  0.5
-           sad     = energy <  0.5 and valence <  0.5
-           chill   = energy <  0.5 and valence >= 0.5
-       For each genre: the percent of its songs in each corner, rounded to 1 decimal.
-    5. Return (and cache):
-           {"genres": ["metal", "pop"],
-            "points":  [{"track_name": ..., "artists": ..., "genre": ..., "energy": ..., "valence": ...}],
-            "corners": [{"genre": "pop", "tracks": 5, "upbeat": 60.0, "intense": 20.0,
-                         "sad": 0.0, "chill": 20.0}]}
-
-With the test sample (the music_db fixture), the corners come out to:
-    pop       upbeat 60, intense 20, sad 0,  chill 20
-    jazz      upbeat 20, intense 0,  sad 40, chill 40   (one jazz song has energy exactly 0.5)
-    metal     upbeat 20, intense 60, sad 20, chill 0
-    acoustic  upbeat 0,  intense 0,  sad 40, chill 60
-
-Copy the pattern from feature_template.py. This file is already plugged into src/main.py.
-"""
-from fastapi import APIRouter
+from src.cache import cache
+from src.database import run_query
+from src.routers.genres import parse_genres
 
 router = APIRouter(tags=["mood-map"])
+
+CORNERS = ["upbeat", "intense", "sad", "chill"]
+
+
+def corner_of(energy, valence):
+    """Split at 0.5; exactly 0.5 counts as high."""
+    high_energy = energy >= 0.5
+    high_valence = valence >= 0.5
+    if high_energy and high_valence:
+        return "upbeat"
+    if high_energy:
+        return "intense"
+    if not high_valence:
+        return "sad"
+    return "chill"
+
+
+@router.get("/mood-map")
+def mood_map(
+    genres: str = Query(..., min_length=1, description="1 to 4 comma-separated genres, e.g. pop,metal"),
+):
+    genres = parse_genres(genres, 1, 4)
+    params = {"genres": ",".join(genres)}
+
+    cached = cache.get("mood-map", params)
+    if cached is not None:
+        return cached
+
+    placeholders = ", ".join("?" for _ in genres)
+    rows = run_query(
+        f"""
+        SELECT t.track_name, t.artists, g.genre, t.energy, t.valence
+        FROM tracks t JOIN track_genres g ON t.track_id = g.track_id
+        WHERE g.genre IN ({placeholders})
+        """,
+        tuple(genres),
+    )
+
+    points = []
+    counts = {g: {c: 0 for c in CORNERS} for g in genres}
+    for row in rows:
+        points.append({
+            "track_name": row["track_name"],
+            "artists": row["artists"],
+            "genre": row["genre"],
+            "energy": row["energy"],
+            "valence": row["valence"],
+        })
+        counts[row["genre"]][corner_of(row["energy"], row["valence"])] += 1
+
+    corners = []
+    for genre in genres:
+        total = sum(counts[genre].values())
+        entry = {"genre": genre, "tracks": total}
+        for c in CORNERS:
+            entry[c] = round(100 * counts[genre][c] / total, 1) if total else 0.0
+        corners.append(entry)
+
+    result = {"genres": genres, "points": points, "corners": corners}
+    cache.set("mood-map", params, result)
+    return result
