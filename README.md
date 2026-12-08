@@ -17,8 +17,8 @@ Streamlit page  ->  FastAPI endpoint  ->  cache (fakeredis)  ->  SQLite (data/ap
 
 | Member | Feature | What a user can do | Branch | PR | Test |
 |---|---|---|---|---|---|
-| Lokesh Addagiri | Popularity Explorer | Pick an audio trait (and optionally a genre) and see the average popularity of songs from least to most of that trait, with song counts for each range | `feature/popularity` | [#3](https://github.com/neu-laddagiri/ds3500-team24-final-project/pull/3) | `tests/test_popularity.py` |
-| Linfeng Feng | Mood Map | TPick 1 to 4 genres and see where their songs fall on energy vs. happiness | `feature/mood-map` | TODO | tests/test_mood_map.pyO |
+| Lokesh Addagiri | Popularity Explorer | Pick an audio trait (and optionally a genre) and see the average popularity of songs from least to most of that trait, with song counts for each range | `feature/popularity` | [#3](https://github.com/neu-laddagiri/ds3500-team24-final-project/pull/3), [#4](https://github.com/neu-laddagiri/ds3500-team24-final-project/pull/4) | `tests/test_popularity.py` |
+| Linfeng Feng | Mood Map | Pick 1 to 4 genres and see where their songs fall on energy vs. happiness | `feature/mood-map` | [#8](https://github.com/neu-laddagiri/ds3500-team24-final-project/pull/8) | `tests/test_mood_map.py` |
 | Avi Escobedo | Genre Profile | Pick 2 to 4 genres and compare their average audio features (danceability, energy, valence, and more) and average tempo side by side, with track counts | `feature/genre-profile` | [#5](https://github.com/neu-laddagiri/ds3500-team24-final-project/pull/5) | `tests/test_genre_profile.py` |
 
 Shared groundwork, which the three features are built on:
