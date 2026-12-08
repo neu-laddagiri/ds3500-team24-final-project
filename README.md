@@ -17,9 +17,9 @@ Streamlit page  ->  FastAPI endpoint  ->  cache (fakeredis)  ->  SQLite (data/ap
 
 | Member | Feature | What a user can do | Branch | PR | Test |
 |---|---|---|---|---|---|
-| Lokesh Addagiri | Popularity Explorer | Pick an audio trait (and optionally a genre) and see the average popularity of songs from least to most of that trait, with song counts for each range | `feature/popularity` | [#3](https://github.com/neu-laddagiri/ds3500-team24-final-project/pull/3) | `tests/test_popularity.py` |
+| Lokesh Addagiri | Popularity Explorer | Pick an audio trait (and optionally a genre) and see the average popularity of songs from least to most of that trait, with song counts for each range | `feature/popularity` | [#3](https://github.com/neu-laddagiri/ds3500-team24-final-project/pull/3), [#4](https://github.com/neu-laddagiri/ds3500-team24-final-project/pull/4) | `tests/test_popularity.py` |
 | Linfeng Feng | Mood Map | TODO | `feature/mood-map` | TODO | TODO |
-| Avi Escobedo | Genre Profile | TODO | `feature/genre-profile` | TODO | TODO |
+| Avi Escobedo | Genre Profile | Pick 2 to 4 genres and compare their average audio features (danceability, energy, valence, and more) and average tempo side by side, with track counts | `feature/genre-profile` | [#5](https://github.com/neu-laddagiri/ds3500-team24-final-project/pull/5) | `tests/test_genre_profile.py` |
 
 Shared groundwork, which the three features are built on:
 
@@ -106,6 +106,7 @@ The tests use the 22-row sample in `fixtures/sample_tracks.csv`, so they don't n
 - Popularity is a snapshot from when the dataset was collected, not live.
 - The audio features are Spotify's own estimates, and Spotify stopped letting new apps pull them in late 2024, so the data can't be refreshed with newer songs.
 - Each genre has about 1,000 songs, so it's a sample. The genres are also Spotify's own labels, and one song can have several.
+- The Genre Profile compares averages, which hide the spread inside a genre: two genres can have the same average energy and still feel very different.
 - The Popularity Explorer shows patterns, not causes, and ranges with only a few songs are noisy (the page shows the song count for each range for that reason).
 
 ## Adding your feature
